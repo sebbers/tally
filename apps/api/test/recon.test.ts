@@ -258,6 +258,21 @@ describe("reconciliation API", () => {
     expect(bad.statusCode).toBe(400);
   });
 
+  it("lists every payout that doesn't add up, and only those (C6)", async () => {
+    const r = await app.inject({ method: "GET", url: `/api/orgs/${orgId}/recon/checks`, headers: { cookie: owner } });
+    expect(r.statusCode).toBe(200);
+    // p2 adds up; p3, p4 and p5 have no lines, so there's nothing to check.
+    expect(r.json()).toEqual({
+      problems: [{ payoutId: ids.p1, sumNetCents: 8_700, differenceCents: -1_300, inconsistentCount: 0 }],
+    });
+    const foreign = await app.inject({
+      method: "GET",
+      url: `/api/orgs/${otherOrg}/recon/checks`,
+      headers: { cookie: owner },
+    });
+    expect(foreign.statusCode).toBe(404);
+  });
+
   it("explains one payout: match, candidates, and the add-up check (C6)", async () => {
     const p2 = await detail(ids.p2!);
     expect(p2.status).toBe("matched");

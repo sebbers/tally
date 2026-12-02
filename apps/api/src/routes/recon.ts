@@ -3,10 +3,11 @@
  * Every route runs requireOrg, so a non-member gets 404 (C9), and every id in the URL or body
  * is looked up within the org, so another company's id is 404 too.
  */
-import { PAYOUT_STATUSES, type PayoutStatus } from "@tally/shared";
+import { checkPayout, PAYOUT_STATUSES, type BalanceTxnInput, type PayoutStatus } from "@tally/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { requireOrg } from "../auth.js";
+import { listPayouts, listSweptTxns } from "../db/queries/recon.js";
 import { notFound, parse, uuid } from "../http.js";
 import {
   createDismissal,
@@ -61,6 +62,37 @@ export async function reconRoutes(app: FastifyInstance) {
   app.get("/api/orgs/:orgId/recon/payouts", guard, async (req) => {
     const { status } = parse(z.object({ status: statusList }), req.query);
     return listPayoutStatuses(db, req.orgId!, serverToday(), status);
+  });
+
+  // Track E: the payouts whose lines don't add up (C6), so the page can list them as exceptions
+  // without fetching every payout's detail. Payouts with no lines yet aren't checked.
+  app.get("/api/orgs/:orgId/recon/checks", guard, async (req) => {
+    const payouts = await listPayouts(db, req.orgId!);
+    const lines = new Map<string, BalanceTxnInput[]>();
+    for (const t of await listSweptTxns(db, req.orgId!)) {
+      const list = lines.get(t.payout_id) ?? [];
+      list.push({
+        id: t.id,
+        type: t.type,
+        reportingCategory: t.reporting_category,
+        amountCents: t.amount_cents,
+        feeCents: t.fee_cents,
+        netCents: t.net_cents,
+      });
+      lines.set(t.payout_id, list);
+    }
+    const problems = payouts
+      .filter((p) => lines.has(p.id))
+      .map((p) => ({ payoutId: p.id, check: checkPayout(p.amount_cents, lines.get(p.id)!) }))
+      .filter((x) => !x.check.addsUp)
+      .map(({ payoutId, check }) => ({
+        payoutId,
+        sumNetCents: check.sumNetCents,
+        differenceCents: check.differenceCents,
+        inconsistentCount: check.inconsistentTxnIds.length,
+      }))
+      .sort((a, b) => (a.payoutId < b.payoutId ? -1 : a.payoutId > b.payoutId ? 1 : 0));
+    return { problems };
   });
 
   app.get("/api/orgs/:orgId/recon/payouts/:payoutId", guard, async (req) => {
