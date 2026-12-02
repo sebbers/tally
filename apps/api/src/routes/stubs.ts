@@ -31,6 +31,7 @@ export const V1_ROUTES: [Method, string, string][] = [
   ["POST", "/api/orgs/:orgId/recon/dismissals", "Dismiss an exception"],
   // Track D: transactions
   ["GET", "/api/orgs/:orgId/categories", "Categories"],
+  ["GET", "/api/orgs/:orgId/accounts", "Bank and card accounts"],
   ["GET", "/api/orgs/:orgId/transactions", "Filtered, keyset-paginated list"],
   ["PATCH", "/api/orgs/:orgId/transactions/:transactionId", "Edit category or note (versioned)"],
   ["POST", "/api/orgs/:orgId/transactions/bulk", "Bulk edit, all or nothing"],

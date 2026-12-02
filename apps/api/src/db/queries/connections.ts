@@ -52,7 +52,7 @@ export async function listConnections(db: Db, orgId: string, connectionId?: stri
     lastSyncedAt: iso(c.last_synced_at),
     lastError: c.last_error,
     // Generated<Timestamp> selects as the ColumnType wrapper in types.ts; it is a Date at runtime.
-    createdAt: iso(c.created_at as unknown as Date)!,
+    createdAt: iso(c.created_at)!,
     accounts: accounts
       .filter((a) => a.connection_id === c.id)
       .map((a) => ({ id: a.id, name: a.name, mask: a.mask, type: a.type, currency: a.currency })),

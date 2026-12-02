@@ -1,6 +1,7 @@
 /**
  * Kysely table types for migrations/0001_init.sql. Keep the two in step.
- * Generated<T>: the database fills it in (defaults, serials).
+ * Generated<T>: the database fills it in (defaults, serials). Timestamp is already optional on insert;
+ * never wrap it in Generated<> (that breaks the selected type).
  */
 import type { ColumnType, Generated } from "kysely";
 
@@ -12,7 +13,7 @@ export interface OrgsTable {
   name: string;
   is_demo: Generated<boolean>;
   expires_at: Date | null;
-  created_at: Generated<Timestamp>;
+  created_at: Timestamp;
 }
 
 export interface UsersTable {
@@ -20,21 +21,21 @@ export interface UsersTable {
   email: string | null;
   display_name: string;
   color: string;
-  created_at: Generated<Timestamp>;
+  created_at: Timestamp;
 }
 
 export interface MembershipsTable {
   org_id: string;
   user_id: string;
   role: "owner" | "member";
-  created_at: Generated<Timestamp>;
+  created_at: Timestamp;
 }
 
 export interface SessionsTable {
   token_hash: Buffer;
   user_id: string;
   expires_at: Date;
-  created_at: Generated<Timestamp>;
+  created_at: Timestamp;
 }
 
 export interface LoginTokensTable {
@@ -56,7 +57,7 @@ export interface OutboxEmailsTable {
   to_email: string;
   subject: string;
   body: string;
-  created_at: Generated<Timestamp>;
+  created_at: Timestamp;
 }
 
 export interface ConnectionsTable {
@@ -70,7 +71,7 @@ export interface ConnectionsTable {
   last_synced_at: Date | null;
   last_error: string | null;
   display_name: string | null; // 0002
-  created_at: Generated<Timestamp>;
+  created_at: Timestamp;
 }
 
 export interface BankAccountsTable {
@@ -107,8 +108,8 @@ export interface TransactionsTable {
   note: string | null;
   pending: Generated<boolean>;
   version: Generated<number>;
-  created_at: Generated<Timestamp>;
-  updated_at: Generated<Timestamp>;
+  created_at: Timestamp;
+  updated_at: Timestamp;
 }
 
 export interface StripePayoutsTable {
@@ -152,7 +153,7 @@ export interface MatchesTable {
   business_day_delta: number | null;
   note: string | null;
   created_by: string | null;
-  created_at: Generated<Timestamp>;
+  created_at: Timestamp;
 }
 
 export interface DismissalsTable {
@@ -162,7 +163,7 @@ export interface DismissalsTable {
   entity_id: string;
   reason: string;
   created_by: string | null;
-  created_at: Generated<Timestamp>;
+  created_at: Timestamp;
 }
 
 /** migrations/0003_recon.sql */
@@ -171,7 +172,7 @@ export interface MatchRejectionsTable {
   payout_id: string;
   transaction_id: string;
   created_by: string | null;
-  created_at: Generated<Timestamp>;
+  created_at: Timestamp;
 }
 
 export interface RecurringSeriesTable {
@@ -188,7 +189,7 @@ export interface RecurringSeriesTable {
   price_to_cents: number | null;
   transaction_ids: string[];
   duplicate_txn_ids: Generated<string[]>;
-  computed_at: Generated<Timestamp>;
+  computed_at: Timestamp;
 }
 
 export interface AuditLogTable {
@@ -200,7 +201,7 @@ export interface AuditLogTable {
   entity_id: string;
   before: unknown;
   after: unknown;
-  at: Generated<Timestamp>;
+  at: Timestamp;
 }
 
 export interface DB {

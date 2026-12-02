@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useNavigate, useParams } from "react-router";
 import { api, fetchMe, type Me } from "./api/client";
 import { Join, Landing, SignIn } from "./pages/Entry";
+import { TransactionsPage } from "./pages/Transactions";
 import "./styles.css";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
@@ -68,7 +69,7 @@ function OrgShell({ me }: { me: Me }) {
             path="reconcile"
             element={<Placeholder title="Reconcile" what="Payouts, their deposits and the exceptions." />}
           />
-          <Route path="transactions" element={<Placeholder title="Transactions" what="Every transaction, fast." />} />
+          <Route path="transactions" element={<TransactionsPage orgId={orgId} />} />
           <Route
             path="recurring"
             element={<Placeholder title="Recurring" what="Subscriptions, bills and price changes." />}
