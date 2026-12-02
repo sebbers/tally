@@ -5,6 +5,7 @@ import { BrowserRouter, Navigate, NavLink, Route, Routes, useNavigate, useParams
 import { api, fetchMe, type Me } from "./api/client";
 import { Join, Landing, SignIn } from "./pages/Entry";
 import { TransactionsPage } from "./pages/Transactions";
+import { ReconcilePage } from "./recon/ReconcilePage";
 import { RecurringPage } from "./recurring/RecurringPage";
 import { ReportsPage } from "./reports/ReportsPage";
 import "./styles.css";
@@ -67,10 +68,7 @@ function OrgShell({ me }: { me: Me }) {
       <main className="content">
         <Routes>
           <Route index element={<Navigate to="reconcile" replace />} />
-          <Route
-            path="reconcile"
-            element={<Placeholder title="Reconcile" what="Payouts, their deposits and the exceptions." />}
-          />
+          <Route path="reconcile" element={<ReconcilePage orgId={orgId} />} />
           <Route path="transactions" element={<TransactionsPage orgId={orgId} />} />
           <Route path="recurring" element={<RecurringPage orgId={orgId} />} />
           <Route path="reports" element={<ReportsPage orgId={orgId} />} />
