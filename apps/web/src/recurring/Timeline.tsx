@@ -75,43 +75,43 @@ export function Timeline({ series }: { series: Series }) {
     `. Next expected ${formatDate(series.nextExpected)}.`;
 
   return (
-    <figure className="rc-timeline">
+    <figure className="recur-timeline">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary}>
         {ticksY.map((c) => (
           <g key={c}>
-            <line className="rc-grid" x1={PAD.left} x2={W - PAD.right} y1={y(c)} y2={y(c)} />
-            <text className="rc-axis" x={PAD.left - 8} y={y(c)} dy="0.32em" textAnchor="end">
+            <line className="recur-grid" x1={PAD.left} x2={W - PAD.right} y1={y(c)} y2={y(c)} />
+            <text className="recur-axis" x={PAD.left - 8} y={y(c)} dy="0.32em" textAnchor="end">
               {formatCents(c, currency)}
             </text>
           </g>
         ))}
         {ticksX.map((d) => (
-          <text key={d} className="rc-axis" x={x(d)} y={H - 6} textAnchor="middle">
+          <text key={d} className="recur-axis" x={x(d)} y={H - 6} textAnchor="middle">
             {formatMonth(d)}
           </text>
         ))}
         {stepX !== null && (
           <g>
-            <line className="rc-step" x1={stepX} x2={stepX} y1={PAD.top} y2={PAD.top + innerH} />
-            <text className="rc-note rc-note-step" x={stepX - 6} y={PAD.top + 10} textAnchor="end">
+            <line className="recur-step" x1={stepX} x2={stepX} y1={PAD.top} y2={PAD.top + innerH} />
+            <text className="recur-note recur-note-step" x={stepX - 6} y={PAD.top + 10} textAnchor="end">
               {formatShortDate(series.priceIncrease!.on)}: {formatCents(series.priceIncrease!.toCents, currency)}
             </text>
           </g>
         )}
-        <path className="rc-line" d={path} />
+        <path className="recur-line" d={path} />
         <line
-          className="rc-next"
+          className="recur-next"
           x1={x(last)}
           x2={nextX}
           y1={y(series.lastCents)}
           y2={y(series.lastCents)}
           strokeDasharray="3 3"
         />
-        <circle className="rc-dot rc-dot-next" cx={nextX} cy={y(series.lastCents)} r={3.5}>
+        <circle className="recur-dot recur-dot-next" cx={nextX} cy={y(series.lastCents)} r={3.5}>
           <title>Next expected {formatDate(series.nextExpected)}</title>
         </circle>
         {regular.map((c) => (
-          <circle key={c.id} className="rc-dot" cx={x(c.date)} cy={y(c.chargeCents)} r={charges.length > 60 ? 2 : 3}>
+          <circle key={c.id} className="recur-dot" cx={x(c.date)} cy={y(c.chargeCents)} r={charges.length > 60 ? 2 : 3}>
             <title>
               {formatDate(c.date)}: {formatCents(c.chargeCents, currency)}
             </title>
@@ -121,12 +121,12 @@ export function Timeline({ series }: { series: Series }) {
           .filter((c) => c.duplicateOf)
           .map((c) => (
             <g key={c.id}>
-              <circle className="rc-dot rc-dot-dup" cx={x(c.date)} cy={y(c.chargeCents) - 9} r={4.5}>
+              <circle className="recur-dot recur-dot-dup" cx={x(c.date)} cy={y(c.chargeCents) - 9} r={4.5}>
                 <title>
                   Possible duplicate: {formatDate(c.date)}, {formatCents(c.chargeCents, currency)}
                 </title>
               </circle>
-              <text className="rc-note rc-note-dup" x={x(c.date)} y={y(c.chargeCents) - 18} textAnchor="middle">
+              <text className="recur-note recur-note-dup" x={x(c.date)} y={y(c.chargeCents) - 18} textAnchor="middle">
                 charged twice
               </text>
             </g>

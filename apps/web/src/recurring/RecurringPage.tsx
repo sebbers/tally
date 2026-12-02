@@ -137,8 +137,8 @@ export function RecurringPage({ orgId }: { orgId: string }) {
   const lapsedCount = rows.filter((r) => r.lapsed).length;
 
   return (
-    <section className="page rc-page">
-      <div className="rc-head">
+    <section className="page recur-page">
+      <div className="recur-head">
         <h1>Recurring</h1>
         <span className="muted" aria-live="polite">
           {q.isPending ? "Finding recurring charges…" : q.isSuccess ? `${rows.length} series` : ""}
@@ -151,13 +151,13 @@ export function RecurringPage({ orgId }: { orgId: string }) {
 
       {q.isSuccess && (
         <>
-          <div className="rc-totals">
+          <div className="recur-totals">
             {q.data.totals.length === 0 ? (
               <span className="muted">No recurring charges found yet.</span>
             ) : (
               q.data.totals.map((t) => (
-                <div key={t.currency} className="rc-total">
-                  <span className="rc-total-amount">{formatCents(t.monthlyCents, t.currency)}</span>
+                <div key={t.currency} className="recur-total">
+                  <span className="recur-total-amount">{formatCents(t.monthlyCents, t.currency)}</span>
                   <span className="muted">
                     a month in recurring charges, across {t.series} series
                     {q.data.totals.length > 1 ? ` (${t.currency})` : ""}
@@ -173,11 +173,11 @@ export function RecurringPage({ orgId }: { orgId: string }) {
           </div>
 
           {flags.length > 0 && (
-            <ul className="rc-flags" aria-label="Needs a look">
+            <ul className="recur-flags" aria-label="Needs a look">
               {flags.map((f) => (
-                <li key={f.key} className={`rc-flag rc-flag-${f.kind}`}>
-                  <span className="rc-flag-tag">{f.kind === "price" ? "Price increase" : "Possible duplicate"}</span>
-                  <span className="rc-flag-text">{f.text}</span>
+                <li key={f.key} className={`recur-flag recur-flag-${f.kind}`}>
+                  <span className="recur-flag-tag">{f.kind === "price" ? "Price increase" : "Possible duplicate"}</span>
+                  <span className="recur-flag-text">{f.text}</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -192,9 +192,9 @@ export function RecurringPage({ orgId }: { orgId: string }) {
             </ul>
           )}
 
-          <div className="rc-body">
-            <div className="rc-list-wrap">
-              <div className="rc-sort" role="group" aria-label="Sort by">
+          <div className="recur-body">
+            <div className="recur-list-wrap">
+              <div className="recur-sort" role="group" aria-label="Sort by">
                 <span className="muted small">Sort by</span>
                 {SORTS.map((s) => (
                   <button
@@ -209,24 +209,24 @@ export function RecurringPage({ orgId }: { orgId: string }) {
                 ))}
               </div>
               <div
-                className="rc-table"
+                className="recur-table"
                 role="grid"
                 aria-label="Recurring series"
                 aria-rowcount={rows.length + 1}
-                aria-activedescendant={focused ? `rc-row-${focusIndex}` : undefined}
+                aria-activedescendant={focused ? `recur-row-${focusIndex}` : undefined}
                 tabIndex={0}
                 ref={listRef}
               >
-                <div className="rc-row rc-header" role="row">
+                <div className="recur-row recur-header" role="row">
                   <div role="columnheader">Merchant</div>
                   <div role="columnheader">Cadence</div>
-                  <div role="columnheader" className="rc-num">
+                  <div role="columnheader" className="recur-num">
                     Typical
                   </div>
-                  <div role="columnheader" className="rc-num">
+                  <div role="columnheader" className="recur-num">
                     Per month
                   </div>
-                  <div role="columnheader" className="rc-num">
+                  <div role="columnheader" className="recur-num">
                     Last charge
                   </div>
                   <div role="columnheader">Next</div>
@@ -234,14 +234,14 @@ export function RecurringPage({ orgId }: { orgId: string }) {
                 {rows.map((s, i) => (
                   <div
                     key={s.key}
-                    id={`rc-row-${i}`}
+                    id={`recur-row-${i}`}
                     ref={(el) => {
                       if (el) rowRefs.current.set(s.key, el);
                       else rowRefs.current.delete(s.key);
                     }}
                     role="row"
                     aria-selected={i === focusIndex}
-                    className={["rc-row", i === focusIndex && "focused", s.lapsed && "lapsed"]
+                    className={["recur-row", i === focusIndex && "focused", s.lapsed && "lapsed"]
                       .filter(Boolean)
                       .join(" ")}
                     onClick={() => {
@@ -249,27 +249,27 @@ export function RecurringPage({ orgId }: { orgId: string }) {
                       listRef.current?.focus({ preventScroll: true });
                     }}
                   >
-                    <div role="gridcell" className="rc-merchant">
-                      <span className="rc-name">{s.displayName}</span>
-                      {s.detail && <span className="muted rc-detail-text">{s.detail}</span>}
-                      {s.priceIncrease && <span className="rc-tag rc-tag-price">price up</span>}
-                      {s.duplicates.length > 0 && <span className="rc-tag rc-tag-dup">duplicate?</span>}
-                      {s.lapsed && <span className="rc-tag">lapsed</span>}
+                    <div role="gridcell" className="recur-merchant">
+                      <span className="recur-name">{s.displayName}</span>
+                      {s.detail && <span className="muted recur-detail-text">{s.detail}</span>}
+                      {s.priceIncrease && <span className="recur-tag recur-tag-price">price up</span>}
+                      {s.duplicates.length > 0 && <span className="recur-tag recur-tag-dup">duplicate?</span>}
+                      {s.lapsed && <span className="recur-tag">lapsed</span>}
                     </div>
                     <div role="gridcell" className="muted">
                       {CADENCE_LABEL[s.cadence]}
                     </div>
-                    <div role="gridcell" className="rc-num">
+                    <div role="gridcell" className="recur-num">
                       {formatCents(s.typicalCents, s.currency)}
                     </div>
-                    <div role="gridcell" className="rc-num rc-strong">
+                    <div role="gridcell" className="recur-num recur-strong">
                       {formatCents(s.monthlyCents, s.currency)}
                     </div>
-                    <div role="gridcell" className="rc-num rc-last">
+                    <div role="gridcell" className="recur-num recur-last">
                       {formatCents(s.lastCents, s.currency)}
                       <span className="muted small">{formatShortDate(s.lastDate)}</span>
                     </div>
-                    <div role="gridcell" className="muted rc-date">
+                    <div role="gridcell" className="muted recur-date">
                       {s.lapsed ? "—" : formatDate(s.nextExpected)}
                     </div>
                   </div>
@@ -280,7 +280,7 @@ export function RecurringPage({ orgId }: { orgId: string }) {
             {focused && <SeriesDetail key={focused.key} series={focused} ref={detailRef} />}
           </div>
 
-          <p className="rc-help muted">
+          <p className="recur-help muted">
             <kbd>j</kbd>/<kbd>k</kbd> move · <kbd>s</kbd> change sort · <kbd>f</kbd> next flagged series · <kbd>g</kbd>/
             <kbd>G</kbd> first/last
           </p>
@@ -297,10 +297,10 @@ function SeriesDetail({ series: s, ref }: { series: Series; ref: React.Ref<HTMLE
   const newestFirst = [...s.charges].reverse();
   const shown = all ? newestFirst : newestFirst.slice(0, RECENT);
   return (
-    <aside className="rc-detail" ref={ref} aria-label={`${label(s)} details`}>
+    <aside className="recur-detail" ref={ref} aria-label={`${label(s)} details`}>
       <h2>{s.displayName}</h2>
-      {s.detail && <p className="muted small rc-sub">{s.detail}</p>}
-      <dl className="rc-facts">
+      {s.detail && <p className="muted small recur-sub">{s.detail}</p>}
+      <dl className="recur-facts">
         <div>
           <dt>Cadence</dt>
           <dd>{CADENCE_LABEL[s.cadence]}</dd>
@@ -322,25 +322,25 @@ function SeriesDetail({ series: s, ref }: { series: Series; ref: React.Ref<HTMLE
         </div>
       </dl>
       <Timeline series={s} />
-      <table className="rc-charges">
+      <table className="recur-charges">
         <caption className="muted small">
           {s.charges.length} charge{s.charges.length === 1 ? "" : "s"}, newest first
         </caption>
         <tbody>
           {shown.map((c) => (
             <tr key={c.id} className={c.duplicateOf ? "dup" : undefined}>
-              <td className="rc-date">{formatDate(c.date)}</td>
-              <td className="rc-desc" title={`${c.description} · ${c.accountName}`}>
+              <td className="recur-date">{formatDate(c.date)}</td>
+              <td className="recur-desc" title={`${c.description} · ${c.accountName}`}>
                 {c.description}
-                {c.duplicateOf && <span className="rc-tag rc-tag-dup">possible duplicate</span>}
+                {c.duplicateOf && <span className="recur-tag recur-tag-dup">possible duplicate</span>}
               </td>
-              <td className="rc-num">{formatCents(c.chargeCents, s.currency)}</td>
+              <td className="recur-num">{formatCents(c.chargeCents, s.currency)}</td>
             </tr>
           ))}
         </tbody>
       </table>
       {s.charges.length > RECENT && (
-        <button type="button" className="link rc-more" onClick={() => setAll((v) => !v)}>
+        <button type="button" className="link recur-more" onClick={() => setAll((v) => !v)}>
           {all ? "Show fewer" : `Show all ${s.charges.length}`}
         </button>
       )}

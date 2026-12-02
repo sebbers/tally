@@ -131,19 +131,19 @@ const ACCOUNTS: DemoAccount[] = [
 
 // Card purchases: [description, merchant, category, min cents, max cents, weight]
 const CARD_MERCHANTS: [string, string, string, number, number, number][] = [
-  ["HARBOR RESTAURANT SUPPLY", "Harbor Restaurant Supply", "supplies", 2_400, 38_000, 8],
-  ["CORNER MARKET", "Corner Market", "supplies", 350, 6_500, 14],
-  ["BLUEBIRD BAKERY WHOLESALE", "Bluebird Bakery Wholesale", "bakery", 4_500, 26_000, 6],
-  ["OCEAN ICE & WATER", "Ocean Ice & Water", "supplies", 1_200, 9_000, 4],
-  ["MISSION HARDWARE", "Mission Hardware", "equipment", 600, 22_000, 4],
-  ["PARCELPATH SHIPPING", "ParcelPath", "shipping", 900, 14_000, 10],
-  ["FUEL STOP", "Fuel Stop", "travel", 2_500, 9_500, 6],
-  ["CITYLINE PARKING", "Cityline Parking", "travel", 300, 3_200, 5],
-  ["COPY & PRINT SHOP", "Copy & Print Shop", "supplies", 800, 12_000, 2],
-  ["NOODLE HOUSE", "Noodle House", "meals", 1_400, 9_800, 4],
-  ["TAQUERIA LUNA", "Taqueria Luna", "meals", 900, 6_400, 4],
-  ["GREENLEAF PACKAGING", "Greenleaf Packaging", "shipping", 5_000, 60_000, 3],
-  ["CLEANWAVE JANITORIAL SUPPLY", "Cleanwave", "supplies", 1_800, 15_000, 3],
+  ["HARBOR RESTAURANT SUPPLY", "Harbor Restaurant Supply", "supplies", 800, 12_550, 8],
+  ["CORNER MARKET", "Corner Market", "supplies", 150, 2_150, 14],
+  ["BLUEBIRD BAKERY WHOLESALE", "Bluebird Bakery Wholesale", "bakery", 1_500, 8_600, 6],
+  ["OCEAN ICE & WATER", "Ocean Ice & Water", "supplies", 400, 2_950, 4],
+  ["MISSION HARDWARE", "Mission Hardware", "equipment", 200, 7_250, 4],
+  ["PARCELPATH SHIPPING", "ParcelPath", "shipping", 300, 4_600, 10],
+  ["FUEL STOP", "Fuel Stop", "travel", 800, 3_150, 6],
+  ["CITYLINE PARKING", "Cityline Parking", "travel", 150, 1_050, 5],
+  ["COPY & PRINT SHOP", "Copy & Print Shop", "supplies", 250, 3_950, 2],
+  ["NOODLE HOUSE", "Noodle House", "meals", 450, 3_250, 4],
+  ["TAQUERIA LUNA", "Taqueria Luna", "meals", 300, 2_100, 4],
+  ["GREENLEAF PACKAGING", "Greenleaf Packaging", "shipping", 1_650, 19_800, 3],
+  ["CLEANWAVE JANITORIAL SUPPLY", "Cleanwave", "supplies", 600, 4_950, 3],
 ];
 
 const CARD_WEIGHT = CARD_MERCHANTS.reduce((s, m) => s + m[5], 0);
@@ -151,7 +151,7 @@ const CARD_WEIGHT = CARD_MERCHANTS.reduce((s, m) => s + m[5], 0);
 export function generateDemo(opts: DemoOptions): DemoData {
   const rand = rng(opts.seed ?? 20261201);
   const months = opts.months ?? 18;
-  const perDay = opts.cardPurchasesPerDay ?? 82;
+  const perDay = opts.cardPurchasesPerDay ?? 90;
   const asOf = opts.asOf;
   const start = addMonths(asOf, -months);
   const end = addDays(asOf, -1);
@@ -324,16 +324,16 @@ export function generateDemo(opts: DemoOptions): DemoData {
       bank("checking", d, -int(520_000, 760_000), "ALTURA GREEN COFFEE CO", "Altura Green Coffee", "green_coffee");
     if (dow === 1) bank("card", d, -int(62_000, 88_000), "VALLEY CREAMERY", "Valley Creamery", "dairy");
     if (dow === 5 && Math.floor(daysBetween(start, d) / 7) % 2 === 0) {
-      bank("checking", d, -int(3_800_000, 4_200_000), "PAYSHEAF PAYROLL", "Paysheaf", "payroll");
-      bank("checking", d, -int(760_000, 840_000), "PAYSHEAF TAX IMPOUND", "Paysheaf", "payroll_tax");
+      bank("checking", d, -int(2_550_000, 2_830_000), "PAYSHEAF PAYROLL", "Paysheaf", "payroll");
+      bank("checking", d, -int(545_000, 610_000), "PAYSHEAF TAX IMPOUND", "Paysheaf", "payroll_tax");
     }
     if (dom === 1) {
       for (const [desc, cents] of [
-        ["RENT 2101 MISSION ST LLC", 1_250_000],
-        ["RENT HAYES VALLEY PROPERTIES", 980_000],
-        ["RENT OCEAN AVE HOLDINGS", 720_000],
-        ["RENT NOE COMMONS", 860_000],
-        ["RENT DOGPATCH ROASTERY BLDG", 1_640_000],
+        ["RENT 2101 MISSION ST LLC", 580_000],
+        ["RENT HAYES VALLEY PROPERTIES", 460_000],
+        ["RENT OCEAN AVE HOLDINGS", 340_000],
+        ["RENT NOE COMMONS", 410_000],
+        ["RENT DOGPATCH ROASTERY BLDG", 750_000],
       ] as const) {
         bank("checking", isBusinessDay(d) ? d : addBusinessDays(d, 0), -cents, desc, null, "rent");
       }
@@ -341,7 +341,17 @@ export function generateDemo(opts: DemoOptions): DemoData {
     }
     if (dom === 20)
       bank("checking", d, -int(360_000, 470_000), "BAYLINE POWER & LIGHT", "Bayline Power & Light", "utilities");
-    if (dom === 15) bank("checking", d, -int(180_000, 320_000), "TEAM CARD AUTOPAY", null, "card_payment");
+    if (dom === 15) {
+      // Pay off last month's card purchases in full, as most small businesses do.
+      const lastMonth = addMonths(d, -1).slice(0, 7);
+      const owed = -transactions
+        .filter((t) => t.accountKey === "card" && t.amountCents < 0 && t.postedDate.startsWith(lastMonth))
+        .reduce((sum, t) => sum + t.amountCents, 0);
+      if (owed > 0) {
+        bank("checking", d, -owed, "TEAM CARD AUTOPAY", null, "card_payment");
+        bank("card", d, owed, "PAYMENT RECEIVED - THANK YOU", null, "card_payment");
+      }
+    }
     for (const [desc, merchant, day, cents, change, cat] of subscriptions) {
       if (dom !== day) continue;
       const changed = change && d >= addMonths(asOf, -change[0]);

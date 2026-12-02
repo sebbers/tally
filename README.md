@@ -30,7 +30,7 @@ Each one has a test.
 
 ## The demo company
 
-Juniper Coffee Roasters, a fictional roaster: 18 months, about 45,000 transactions, daily
+Juniper Coffee Roasters, a fictional roaster: 18 months, about 49,000 transactions, daily
 Stripe payouts, and planted problems for Tally to find: a missing deposit, a short deposit,
 a failed payout, a stray deposit, a payout that doesn't add up, two price increases and a
 duplicate charge. See [packages/demo/README.md](packages/demo/README.md).
