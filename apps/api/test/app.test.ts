@@ -24,11 +24,13 @@ describe("app", () => {
     expect(r.json()).toEqual({ status: "ok" });
   });
 
-  it("registers every v1 route, answering 501 until built", async () => {
+  it("registers every v1 route (built, or a 501 stub)", async () => {
     for (const [method, url] of V1_ROUTES) {
       const concrete = url.replace(/:(\w+)/g, "00000000-0000-0000-0000-000000000000");
       const r = await app.inject({ method, url: concrete });
-      expect(r.statusCode, `${method} ${url}`).toBe(501);
+      // A built route answers whatever it answers without a session; a stub answers 501.
+      // What must never happen is Fastify's own "Route ... not found".
+      expect(r.statusCode === 404 && String(r.json().message).startsWith("Route "), `${method} ${url}`).toBe(false);
     }
   });
 

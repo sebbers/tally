@@ -1,6 +1,6 @@
 /**
  * Every v1 route, registered up front so the contract exists before the tracks start.
- * Each phase-1/2 track replaces its stubs with the real handler and removes them from here.
+ * A track registers the real handler in its own routes file; the stub then steps aside.
  */
 import type { FastifyInstance } from "fastify";
 
@@ -41,9 +41,10 @@ export const V1_ROUTES: [Method, string, string][] = [
   ["GET", "/api/orgs/:orgId/audit", "Audit trail for an object"],
 ];
 
-export function registerStubs(app: FastifyInstance, implemented: Set<string> = new Set()): void {
+/** Register a 501 for every v1 route that no track has registered yet. Call it last. */
+export function registerStubs(app: FastifyInstance): void {
   for (const [method, url, summary] of V1_ROUTES) {
-    if (implemented.has(`${method} ${url}`)) continue;
+    if (app.hasRoute({ method, url })) continue;
     app.route({
       method,
       url,

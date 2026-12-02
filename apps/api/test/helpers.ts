@@ -74,3 +74,32 @@ export async function seedBasics(db: Database) {
     .executeTakeFirstOrThrow();
   return { orgId: org.id, connectionId: conn.id, accountId: account.id };
 }
+
+import type { FastifyInstance, LightMyRequestResponse } from "fastify";
+import { buildApp } from "../src/app.js";
+import { loadConfig } from "../src/config.js";
+
+export async function createTestApp(t: TestDb): Promise<FastifyInstance> {
+  return buildApp({ config: loadConfig({ NODE_ENV: "test", DATABASE_URL: t.url }), pool: t.pool });
+}
+
+/** The session cookie from a response, as a request header value. */
+export function sessionCookie(res: LightMyRequestResponse): string {
+  const c = res.cookies.find((x) => x.name === "tally_session");
+  if (!c) throw new Error(`no session cookie (HTTP ${res.statusCode}: ${res.body})`);
+  return `tally_session=${c.value}`;
+}
+
+/** Sign in through the real magic-link flow, reading the link from the outbox. */
+export async function signIn(app: FastifyInstance, t: TestDb, email: string): Promise<string> {
+  await app.inject({ method: "POST", url: "/api/auth/magic-link", payload: { email } });
+  const mail = await t.db
+    .selectFrom("outbox_emails")
+    .select("body")
+    .where("to_email", "=", email)
+    .orderBy("id", "desc")
+    .executeTakeFirstOrThrow();
+  const token = new URL(mail.body).searchParams.get("token")!;
+  const res = await app.inject({ method: "POST", url: "/api/auth/verify", payload: { token } });
+  return sessionCookie(res);
+}
