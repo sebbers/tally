@@ -324,8 +324,8 @@ export function generateDemo(opts: DemoOptions): DemoData {
       bank("checking", d, -int(520_000, 760_000), "ALTURA GREEN COFFEE CO", "Altura Green Coffee", "green_coffee");
     if (dow === 1) bank("card", d, -int(62_000, 88_000), "VALLEY CREAMERY", "Valley Creamery", "dairy");
     if (dow === 5 && Math.floor(daysBetween(start, d) / 7) % 2 === 0) {
-      bank("checking", d, -int(5_800_000, 6_400_000), "PAYSHEAF PAYROLL", "Paysheaf", "payroll");
-      bank("checking", d, -int(1_100_000, 1_300_000), "PAYSHEAF TAX IMPOUND", "Paysheaf", "payroll_tax");
+      bank("checking", d, -int(3_800_000, 4_200_000), "PAYSHEAF PAYROLL", "Paysheaf", "payroll");
+      bank("checking", d, -int(760_000, 840_000), "PAYSHEAF TAX IMPOUND", "Paysheaf", "payroll_tax");
     }
     if (dom === 1) {
       for (const [desc, cents] of [
