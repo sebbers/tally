@@ -29,6 +29,8 @@ export const V1_ROUTES: [Method, string, string][] = [
   ["POST", "/api/orgs/:orgId/recon/matches", "Match by hand"],
   ["DELETE", "/api/orgs/:orgId/recon/matches/:matchId", "Unmatch"],
   ["POST", "/api/orgs/:orgId/recon/dismissals", "Dismiss an exception"],
+  // Track E: read-only, for the exception queue
+  ["GET", "/api/orgs/:orgId/recon/checks", "Payouts whose lines don't add up"],
   // Track D: transactions
   ["GET", "/api/orgs/:orgId/categories", "Categories"],
   ["GET", "/api/orgs/:orgId/accounts", "Bank and card accounts"],

@@ -301,3 +301,25 @@ export function listBalanceTxns(db: Db, orgId: string, payoutId: string): Promis
     .orderBy("stripe_txn_id")
     .execute();
 }
+
+export interface SweptTxnRow {
+  payout_id: string;
+  id: string;
+  type: string;
+  reporting_category: string;
+  amount_cents: number;
+  fee_cents: number;
+  net_cents: number;
+}
+
+/** Track E: every balance transaction that belongs to a payout, for checking them all at once (C6). */
+export function listSweptTxns(db: Db, orgId: string): Promise<SweptTxnRow[]> {
+  return db
+    .selectFrom("stripe_balance_txns")
+    .select(["payout_id", "id", "type", "reporting_category", "amount_cents", "fee_cents", "net_cents"])
+    .where("org_id", "=", orgId)
+    .where("payout_id", "is not", null)
+    .orderBy("payout_id")
+    .orderBy("id")
+    .execute() as Promise<SweptTxnRow[]>;
+}
