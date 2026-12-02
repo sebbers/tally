@@ -32,4 +32,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+        env:
+          SKIP_PERF: "1"
+      - name: Performance (C12), run alone so the timings mean something
+        run: npx vitest run --project api test/transactions.perf.test.ts
       - run: npm run build -w @tally/web

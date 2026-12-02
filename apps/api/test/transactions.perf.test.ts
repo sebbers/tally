@@ -57,7 +57,9 @@ async function explain(query: string): Promise<string> {
   return rows.map((r) => r["QUERY PLAN"]).join("\n");
 }
 
-describe("transaction list speed (C12)", () => {
+// CI runs this file on its own (TALLY_PERF_ONLY) so other test files don't compete for the
+// runner's two cores while it measures; the main test step skips it (SKIP_PERF).
+describe.skipIf(process.env.SKIP_PERF === "1")("transaction list speed (C12)", () => {
   it("serves the unfiltered first page fast", async () => {
     const { ms, body } = await median(`/api/orgs/${orgId}/transactions?limit=100`);
     console.log(`[C12] first page, 100 rows + capped count: median ${fmtMs(ms)} ms`);

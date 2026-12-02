@@ -3,6 +3,7 @@
  * Demo amounts are already money-in positive (C2), so nothing is flipped here.
  */
 import type { DemoData } from "@tally/demo";
+import { sql } from "kysely";
 import type { Database } from "../db/database.js";
 
 const CHUNK = 2_000;
@@ -12,7 +13,7 @@ async function chunked<T>(rows: T[], insert: (chunk: T[]) => Promise<unknown>) {
 }
 
 export async function loadDemo(db: Database, orgId: string, demo: DemoData): Promise<{ transactions: number }> {
-  return db.transaction().execute(async (tx) => {
+  const loaded = await db.transaction().execute(async (tx) => {
     const conn = await tx
       .insertInto("connections")
       .values({
@@ -119,4 +120,8 @@ export async function loadDemo(db: Database, orgId: string, demo: DemoData): Pro
 
     return { transactions: demo.transactions.length };
   });
+  // ~50k fresh rows and no statistics yet: without this, the first queries a visitor makes
+  // get plans built on guesses. Runs after commit so it sees the rows.
+  await sql`analyze transactions, stripe_payouts, stripe_balance_txns`.execute(db);
+  return loaded;
 }
