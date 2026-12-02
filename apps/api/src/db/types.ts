@@ -162,6 +162,15 @@ export interface DismissalsTable {
   created_at: Generated<Timestamp>;
 }
 
+/** migrations/0003_recon.sql */
+export interface MatchRejectionsTable {
+  org_id: string;
+  payout_id: string;
+  transaction_id: string;
+  created_by: string | null;
+  created_at: Generated<Timestamp>;
+}
+
 export interface RecurringSeriesTable {
   id: Generated<string>;
   org_id: string;
@@ -207,6 +216,7 @@ export interface DB {
   stripe_balance_txns: StripeBalanceTxnsTable;
   matches: MatchesTable;
   dismissals: DismissalsTable;
+  match_rejections: MatchRejectionsTable;
   recurring_series: RecurringSeriesTable;
   audit_log: AuditLogTable;
 }

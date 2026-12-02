@@ -36,6 +36,8 @@ export interface MatchInput {
   deposits: DepositInput[];
   /** Manual matches: kept as they are and never reconsidered (spec rule 5). */
   manualMatches?: ExistingMatch[];
+  /** Pairs a person unmatched by hand: automatic matching never pairs them again. */
+  rejectedPairs?: ExistingMatch[];
   dismissedPayoutIds?: Iterable<string>;
   dismissedDepositIds?: Iterable<string>;
   today: IsoDate;
@@ -101,19 +103,49 @@ export function scoreCandidate(payout: PayoutInput, deposit: DepositInput): { sc
   return { score, delta };
 }
 
+/** A match already decided (stored), for classifying payouts without matching again. */
+export interface FixedMatch extends ExistingMatch {
+  kind: "auto" | "manual";
+}
+
+export interface ClassifyInput {
+  payouts: PayoutInput[];
+  deposits: DepositInput[];
+  matches: FixedMatch[];
+  dismissedPayoutIds?: Iterable<string>;
+  dismissedDepositIds?: Iterable<string>;
+  today: IsoDate;
+}
+
+export interface ClassifyOutput {
+  payouts: PayoutResult[];
+  unexpectedDepositIds: string[];
+}
+
+const pairKey = (payoutId: string, transactionId: string) => `${payoutId}\u0000${transactionId}`;
+
+function sortPayouts(payouts: PayoutInput[]): PayoutInput[] {
+  return [...payouts].sort((a, b) =>
+    a.arrivalDate < b.arrivalDate ? -1 : a.arrivalDate > b.arrivalDate ? 1 : byId(a, b),
+  );
+}
+
+function sortDeposits(deposits: DepositInput[], dismissed: Set<string>): DepositInput[] {
+  return deposits
+    .filter((d) => d.amountCents > 0 && !dismissed.has(d.id))
+    .sort((a, b) => (a.postedDate < b.postedDate ? -1 : a.postedDate > b.postedDate ? 1 : byId(a, b)));
+}
+
 export function matchPayouts(input: MatchInput): MatchOutput {
   const manual = input.manualMatches ?? [];
   const dismissedPayouts = new Set(input.dismissedPayoutIds ?? []);
   const dismissedDeposits = new Set(input.dismissedDepositIds ?? []);
-  const manualByPayout = new Map(manual.map((m) => [m.payoutId, m.transactionId]));
+  const rejected = new Set((input.rejectedPairs ?? []).map((r) => pairKey(r.payoutId, r.transactionId)));
+  const manualPayouts = new Set(manual.map((m) => m.payoutId));
   const taken = new Set(manual.map((m) => m.transactionId));
 
-  const payouts = [...input.payouts].sort((a, b) =>
-    a.arrivalDate < b.arrivalDate ? -1 : a.arrivalDate > b.arrivalDate ? 1 : byId(a, b),
-  );
-  const deposits = [...input.deposits]
-    .filter((d) => d.amountCents > 0 && !dismissedDeposits.has(d.id))
-    .sort((a, b) => (a.postedDate < b.postedDate ? -1 : a.postedDate > b.postedDate ? 1 : byId(a, b)));
+  const payouts = sortPayouts(input.payouts);
+  const deposits = sortDeposits(input.deposits, dismissedDeposits);
 
   // Index deposits by currency and amount so each payout only looks at exact-amount candidates.
   const byAmount = new Map<string, DepositInput[]>();
@@ -124,25 +156,21 @@ export function matchPayouts(input: MatchInput): MatchOutput {
     else byAmount.set(key, [d]);
   }
 
-  const autoMatches: AutoMatch[] = [];
-  const matchedPayout = new Map<string, { transactionId: string; kind: "auto" | "manual" }>();
-  for (const [payoutId, transactionId] of manualByPayout)
-    matchedPayout.set(payoutId, { transactionId, kind: "manual" });
-
   // Rules 1-3: exact amount in the window; best score, then earliest posted, then lowest id.
+  const autoMatches: AutoMatch[] = [];
   for (const p of payouts) {
-    if (matchedPayout.has(p.id) || dismissedPayouts.has(p.id)) continue;
+    if (manualPayouts.has(p.id) || dismissedPayouts.has(p.id)) continue;
     if (p.status !== "paid") continue;
     let best: { d: DepositInput; score: number; delta: number } | null = null;
     for (const d of byAmount.get(`${p.currency}:${p.amountCents}`) ?? []) {
       if (taken.has(d.id) || !inWindow(d.postedDate, p.arrivalDate)) continue;
+      if (rejected.has(pairKey(p.id, d.id))) continue;
       const { score, delta } = scoreCandidate(p, d);
       // Deposits are already sorted by date then id, so a strict ">" keeps the earliest on ties.
       if (!best || score > best.score) best = { d, score, delta };
     }
     if (best) {
       taken.add(best.d.id);
-      matchedPayout.set(p.id, { transactionId: best.d.id, kind: "auto" });
       autoMatches.push({
         payoutId: p.id,
         transactionId: best.d.id,
@@ -154,16 +182,49 @@ export function matchPayouts(input: MatchInput): MatchOutput {
     }
   }
 
-  // Rule 4: exceptions. Mismatch candidates are Stripe-looking deposits left unmatched.
+  const classified = classifyPayouts({
+    payouts: input.payouts,
+    deposits: input.deposits,
+    matches: [
+      ...manual.map((m) => ({ ...m, kind: "manual" as const })),
+      ...autoMatches.map((m) => ({ payoutId: m.payoutId, transactionId: m.transactionId, kind: "auto" as const })),
+    ],
+    dismissedPayoutIds: dismissedPayouts,
+    dismissedDepositIds: dismissedDeposits,
+    today: input.today,
+  });
+  return { autoMatches, ...classified };
+}
+
+/**
+ * Rule 4: the status of every payout, given matches that are already decided. Used after
+ * matching, and on its own to read the stored state without matching again.
+ */
+export function classifyPayouts(input: ClassifyInput): ClassifyOutput {
+  const dismissedPayouts = new Set(input.dismissedPayoutIds ?? []);
+  const dismissedDeposits = new Set(input.dismissedDepositIds ?? []);
+  const matchedPayout = new Map<string, { transactionId: string; kind: "auto" | "manual" }>();
+  for (const m of input.matches) matchedPayout.set(m.payoutId, { transactionId: m.transactionId, kind: m.kind });
+  const taken = new Set(input.matches.map((m) => m.transactionId));
+  const payouts = sortPayouts(input.payouts);
+  const deposits = sortDeposits(input.deposits, dismissedDeposits);
+
+  // Mismatch candidates are Stripe-looking deposits left unmatched.
   const mismatchUsed = new Set<string>();
   const results: PayoutResult[] = [];
   for (const p of payouts) {
     const m = matchedPayout.get(p.id);
-    if (dismissedPayouts.has(p.id) && !m) {
-      results.push({ payoutId: p.id, status: "dismissed" });
+    const failed = p.status === "failed" || p.status === "canceled";
+    // A dismissal settles an exception: an unmatched payout, or a failed one that was deposited.
+    if (dismissedPayouts.has(p.id) && (!m || failed)) {
+      results.push(
+        m
+          ? { payoutId: p.id, status: "dismissed", transactionId: m.transactionId, matchKind: m.kind }
+          : { payoutId: p.id, status: "dismissed" },
+      );
       continue;
     }
-    if (p.status === "failed" || p.status === "canceled") {
+    if (failed) {
       results.push(
         m
           ? { payoutId: p.id, status: "failed_but_deposited", transactionId: m.transactionId, matchKind: m.kind }
@@ -207,5 +268,5 @@ export function matchPayouts(input: MatchInput): MatchOutput {
     .filter((d) => STRIPE_LIKE.test(d.description) && !taken.has(d.id) && !mismatchUsed.has(d.id))
     .map((d) => d.id);
 
-  return { autoMatches, payouts: results, unexpectedDepositIds };
+  return { payouts: results, unexpectedDepositIds };
 }
