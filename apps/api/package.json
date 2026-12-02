@@ -9,10 +9,10 @@
     "migrate": "tsx src/db/migrate.ts"
   },
   "dependencies": {
-    "@tally/shared": "*",
-    "@tally/demo": "*",
     "@fastify/cookie": "^11",
     "@fastify/websocket": "^11",
+    "@tally/demo": "*",
+    "@tally/shared": "*",
     "fastify": "^5",
     "kysely": "^0.28",
     "pg": "^8.13",
@@ -20,6 +20,8 @@
   },
   "devDependencies": {
     "@types/pg": "^8.11",
-    "tsx": "^4.19"
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.19",
+    "ws": "^8.23.1"
   }
 }

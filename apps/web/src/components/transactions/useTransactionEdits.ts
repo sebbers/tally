@@ -7,9 +7,14 @@
  * a later queued edit based on v is sent as w: it was made on top of ours, so it isn't a
  * conflict. Anyone else's change still is. A 409 puts the server's row in place, keeps any
  * other pending edits painted on top, rolls the rest back, and reports which rows changed.
+ *
+ * Live changes from other people (Track G, C11) come in through `applyLive`: a row is only
+ * patched when the incoming version is newer than the cached one, and edits still in flight
+ * stay painted on top, so their own 409 decides who wins, exactly as without realtime.
  */
 import { useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useCallback, useRef } from "react";
+import type { RowChange } from "../../realtime";
 import {
   ApiError,
   bulkCategorize,
@@ -104,6 +109,29 @@ export function useTransactionEdits(orgId: string, onProblem: (p: EditProblem) =
     },
     [updateRows],
   );
+
+  /** Patch cached rows from live changes, newer versions only; repaint edits in flight on top. */
+  const applyLive = useCallback(
+    (changes: RowChange[]) => {
+      const byId = new Map(changes.map((c) => [c.id, c]));
+      updateRows(new Set(byId.keys()), (old) => {
+        const c = byId.get(old.id)!;
+        if (c.version <= old.version) return old; // C11: never step back to what we already have
+        let row = { ...old, version: c.version };
+        if (c.categoryId !== undefined) row.categoryId = c.categoryId;
+        if (c.note !== undefined) row.note = c.note;
+        for (const p of pending.current.values()) if (p.ids.includes(row.id)) row = { ...row, ...p.fields };
+        return row;
+      });
+    },
+    [updateRows],
+  );
+
+  /** Does this tab have an edit to this row in flight? */
+  const isPending = useCallback((id: string) => {
+    for (const p of pending.current.values()) if (p.ids.includes(id)) return true;
+    return false;
+  }, []);
 
   const rollback = useCallback(
     (p: Pending, ids: string[]) => {
@@ -208,5 +236,5 @@ export function useTransactionEdits(orgId: string, onProblem: (p: EditProblem) =
     [findRow, mutate, updateRows],
   );
 
-  return { edit, saving: mutation.isPending };
+  return { edit, saving: mutation.isPending, applyLive, isPending, findRow };
 }

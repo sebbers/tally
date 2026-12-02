@@ -7,12 +7,15 @@
  *   the current row; bulk edits lock every row first and change nothing unless all are current.
  * - Every change writes its audit rows in the same database transaction (C8).
  * - Every query is scoped by org_id (C9).
+ * - Every change is announced to the company's open sockets (C11) by a NOTIFY queued in the
+ *   same transaction, so it goes out on commit and never for a rolled-back change.
  */
 import { sql, type ExpressionBuilder, type Selectable } from "kysely";
 import { audit } from "../audit.js";
 import type { Database } from "../db/database.js";
 import type { DB, TransactionsTable } from "../db/types.js";
 import { conflict, HttpError, notFound } from "../http.js";
+import { publishChanges } from "../realtime/protocol.js";
 
 export const MAX_PAGE = 200;
 export const DEFAULT_PAGE = 100;
@@ -232,6 +235,9 @@ export async function listAccounts(db: Database, orgId: string) {
 // ---------------------------------------------------------------------------------------
 // Writes
 
+/** What a live update carries: ids, version and the editable fields, never the whole row. */
+const liveRow = (r: Row) => ({ id: r.id, version: r.version, categoryId: r.category_id, note: r.note });
+
 async function assertCategory(db: Database, orgId: string, categoryId: string | null | undefined) {
   if (!categoryId) return;
   const found = await db
@@ -294,6 +300,7 @@ export async function editTransaction(
       before: { categoryId: current.category_id, note: current.note, version: current.version },
       after: { categoryId: updated.category_id, note: updated.note, version: updated.version },
     });
+    await publishChanges(tx, orgId, "transactions", actorId, [liveRow(updated)]);
     return toDto(updated);
   });
 }
@@ -360,6 +367,7 @@ export async function bulkCategorize(
         };
       }),
     );
+    await publishChanges(tx, orgId, "transactions", actorId, updated.map(liveRow));
     for (const u of updated) byId.set(u.id, u);
     return ids.map((id) => toDto(byId.get(id)!));
   });

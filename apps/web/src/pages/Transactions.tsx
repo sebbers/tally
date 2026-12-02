@@ -1,7 +1,8 @@
 /**
  * Track D: the transactions table. Virtualized rows over a keyset-paginated infinite query,
  * keyboard-first (j/k, x, shift for ranges, c to categorize, n to note, / to search), with
- * optimistic, versioned edits that roll back on a 409 (C7).
+ * optimistic, versioned edits that roll back on a 409 (C7). Live (C11): other people's edits
+ * patch the rows as they happen, and their focused rows show a bar in their color.
  */
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -10,7 +11,9 @@ import { fetchAccounts, fetchCategories, fetchTransactions, type Transaction } f
 import { CategoryPalette } from "../components/transactions/CategoryPalette";
 import { draftToFilters, EMPTY_DRAFT, FiltersBar, type FilterDraft } from "../components/transactions/FiltersBar";
 import { TransactionRow } from "../components/transactions/TransactionRow";
+import { useLiveTransactions } from "../components/transactions/useLiveTransactions";
 import { transactionsKey, useTransactionEdits, type EditProblem } from "../components/transactions/useTransactionEdits";
+import { useRowCursors, useShareCursor } from "../realtime";
 import "../transactions.css";
 
 const ROW_HEIGHT = 38;
@@ -60,7 +63,7 @@ export function TransactionsPage({ orgId }: { orgId: string }) {
     const id = setTimeout(() => setFlagged(new Set()), 6000);
     return () => clearTimeout(id);
   }, [flagged]);
-  const { edit, saving } = useTransactionEdits(orgId, onProblem);
+  const { edit, saving, applyLive, isPending, findRow } = useTransactionEdits(orgId, onProblem);
 
   // ---- focus and selection (by id, so they survive new pages loading) ----
   const [focus, setFocus] = useState(0);
@@ -84,6 +87,15 @@ export function TransactionsPage({ orgId }: { orgId: string }) {
   }, [applied]);
 
   const focusIndex = Math.min(focus, Math.max(rows.length - 1, 0));
+
+  // ---- live: others' edits, our focused row, theirs ----
+  const editingIds = useMemo(
+    () => new Set([...(editingNote ? [editingNote] : []), ...(palette ?? [])]),
+    [editingNote, palette],
+  );
+  useLiveTransactions(orgId, { editingIds, applyLive, isPending, findRow, onProblem });
+  useShareCursor(rows[focusIndex]?.id ?? null);
+  const cursors = useRowCursors();
 
   // ---- virtualizer and infinite scroll ----
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -308,6 +320,7 @@ export function TransactionsPage({ orgId }: { orgId: string }) {
                   focused={v.index === focusIndex}
                   selected={selected.has(row.id)}
                   flagged={flagged.has(row.id)}
+                  others={cursors.get(row.id)}
                   editingNote={editingNote === row.id}
                   accountName={accountName.get(row.accountId) ?? ""}
                   categoryName={row.categoryId ? (categoryName.get(row.categoryId) ?? "…") : null}
