@@ -1,0 +1,52 @@
+/* Track G: presence avatars and other people's row cursors. */
+.presence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  min-height: 22px;
+}
+.presence-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  flex: none;
+  box-shadow: 0 0 0 2px var(--panel, #fff);
+}
+.presence-avatar.you {
+  opacity: 0.85;
+}
+
+/* Someone else's focused row: a thin bar in their color, and their initial at the top. */
+.live-cursor-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  pointer-events: none;
+}
+.live-cursor-tags {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  pointer-events: none;
+}
+.live-cursor-tag {
+  min-width: 12px;
+  height: 12px;
+  padding: 0 2px;
+  border-bottom-right-radius: 4px;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 12px;
+  text-align: center;
+}

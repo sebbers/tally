@@ -40,6 +40,8 @@ export const V1_ROUTES: [Method, string, string][] = [
   ["GET", "/api/orgs/:orgId/reports/month", "Month-end report"],
   ["GET", "/api/orgs/:orgId/reports/month.csv", "Month-end report as CSV"],
   ["GET", "/api/orgs/:orgId/audit", "Audit trail for an object"],
+  // Track G: a WebSocket. Over plain HTTP a member gets 404 too; see test/realtime.test.ts.
+  ["GET", "/api/orgs/:orgId/live", "Live updates, presence and cursors (WebSocket)"],
 ];
 
 /** Register a 501 for every v1 route that no track has registered yet. Call it last. */

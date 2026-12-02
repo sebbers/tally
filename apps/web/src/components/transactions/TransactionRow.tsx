@@ -1,6 +1,7 @@
 import { formatCents } from "@tally/shared";
 import { memo, useEffect, useRef, useState } from "react";
 import type { Transaction } from "../../api/transactions";
+import { RowCursor, type LiveMember } from "../../realtime";
 
 interface Props {
   row: Transaction;
@@ -9,6 +10,8 @@ interface Props {
   focused: boolean;
   selected: boolean;
   flagged: boolean;
+  /** Other people whose cursor is on this row (Track G). */
+  others?: LiveMember[];
   editingNote: boolean;
   accountName: string;
   categoryName: string | null;
@@ -70,6 +73,7 @@ export const TransactionRow = memo(function TransactionRow(p: Props) {
       onClick={(e) => p.onRowClick(p.index, e)}
       onDoubleClick={() => p.onNoteStart(p.index)}
     >
+      {p.others && <RowCursor people={p.others} />}
       <div role="gridcell" className="tx-c-check">
         <input
           type="checkbox"
