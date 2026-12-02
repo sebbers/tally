@@ -1,0 +1,6 @@
+node_modules
+dist
+dist-types
+package-lock.json
+*.md
+apps/api/migrations

@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist-types",
+    "rootDir": ".",
+    "noEmit": false,
+    "composite": true,
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "emitDeclarationOnly": true
+  },
+  "include": ["src", "test"],
+  "references": [
+    {
+      "path": "../../packages/shared"
+    },
+    {
+      "path": "../../packages/demo"
+    }
+  ]
+}

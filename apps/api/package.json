@@ -1,0 +1,25 @@
+{
+  "name": "@tally/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "migrate": "tsx src/db/migrate.ts"
+  },
+  "dependencies": {
+    "@tally/shared": "*",
+    "@tally/demo": "*",
+    "@fastify/cookie": "^11",
+    "@fastify/websocket": "^11",
+    "fastify": "^5",
+    "kysely": "^0.28",
+    "pg": "^8.13",
+    "zod": "^3.24"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11",
+    "tsx": "^4.19"
+  }
+}
