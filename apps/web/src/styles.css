@@ -74,7 +74,8 @@ body {
 }
 .landing {
   max-width: 620px;
-  padding-top: 40px;
+  padding: 64px 32px 32px;
+  margin: 0 auto;
 }
 .landing h1 {
   font-size: 30px;
@@ -102,4 +103,91 @@ button.primary {
 button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.pad {
+  padding: 28px 32px;
+}
+.small {
+  font-size: 12px;
+}
+.error {
+  color: var(--bad);
+}
+.entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0 8px;
+  flex-wrap: wrap;
+}
+.signin {
+  margin-top: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 440px;
+}
+.signin label {
+  font-weight: 600;
+}
+.signin .row {
+  display: flex;
+  gap: 8px;
+}
+input {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: var(--panel);
+  flex: 1;
+  min-width: 0;
+}
+input:focus {
+  outline: 2px solid #bac8ff;
+  border-color: var(--accent);
+}
+.org-name {
+  padding: 0 10px 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.org-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--warn);
+  background: #fff4e6;
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.sidebar-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+}
+.avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex: none;
+}
+button.link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  margin-left: auto;
+  font-size: 12px;
 }
