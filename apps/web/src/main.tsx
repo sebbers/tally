@@ -6,6 +6,7 @@ import { api, fetchMe, type Me } from "./api/client";
 import { Join, Landing, SignIn } from "./pages/Entry";
 import { TransactionsPage } from "./pages/Transactions";
 import { RecurringPage } from "./recurring/RecurringPage";
+import { ReportsPage } from "./reports/ReportsPage";
 import "./styles.css";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
@@ -72,7 +73,7 @@ function OrgShell({ me }: { me: Me }) {
           />
           <Route path="transactions" element={<TransactionsPage orgId={orgId} />} />
           <Route path="recurring" element={<RecurringPage orgId={orgId} />} />
-          <Route path="reports" element={<Placeholder title="Reports" what="Month-end cash in and out." />} />
+          <Route path="reports" element={<ReportsPage orgId={orgId} />} />
           <Route path="*" element={<Placeholder title="Not found" what="That page doesn't exist." />} />
         </Routes>
       </main>
