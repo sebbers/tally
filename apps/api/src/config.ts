@@ -10,6 +10,16 @@ const schema = z.object({
     .string()
     .refine((v) => Buffer.from(v, "base64").length === 32, "ENCRYPTION_KEY must be 32 bytes, base64-encoded")
     .default(Buffer.alloc(32, 7).toString("base64")),
+  /** Plaid (optional). Without both keys the Plaid routes answer 503 plaid_not_configured. */
+  PLAID_CLIENT_ID: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  PLAID_SECRET: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  PLAID_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   // z.coerce.boolean() would read the string "false" as true, so parse it explicitly.
   TRUST_PROXY: z

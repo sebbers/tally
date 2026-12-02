@@ -69,6 +69,7 @@ export interface ConnectionsTable {
   external_id: string | null;
   last_synced_at: Date | null;
   last_error: string | null;
+  display_name: string | null; // 0002
   created_at: Generated<Timestamp>;
 }
 
@@ -120,6 +121,8 @@ export interface StripePayoutsTable {
   created_date: IsoDate;
   arrival_date: IsoDate;
   status: "paid" | "pending" | "in_transit" | "canceled" | "failed";
+  failure_code: string | null; // 0002
+  failure_message: string | null; // 0002
 }
 
 export interface StripeBalanceTxnsTable {
