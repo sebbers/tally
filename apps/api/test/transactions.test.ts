@@ -311,10 +311,13 @@ describe("editing one transaction (C7, C8)", () => {
 
   it("sets category and note, bumps the version, and audits before and after", async () => {
     const [row] = (await list({ category: "uncategorized", limit: 1 })).json().items as Txn[];
+    const auditsFor = () =>
+      t.db.selectFrom("audit_log").selectAll().where("entity_id", "=", row!.id).orderBy("id").execute();
+    const before = (await auditsFor()).length;
     const r = await patch(row!.id, { version: row!.version, categoryId: catRent, note: "  March rent  " });
     expect(r.statusCode).toBe(200);
     expect(r.json().transaction).toMatchObject({ categoryId: catRent, note: "March rent", version: row!.version + 1 });
-    const audits = await t.db.selectFrom("audit_log").selectAll().where("entity_id", "=", row!.id).execute();
+    const audits = (await auditsFor()).slice(before);
     expect(audits).toHaveLength(1);
     expect(audits[0]).toMatchObject({
       org_id: orgId,
@@ -342,20 +345,27 @@ describe("editing one transaction (C7, C8)", () => {
 
   it("lets exactly one of two simultaneous edits of the same version win", async () => {
     const [row] = (await list({ limit: 1, direction: "in" })).json().items as Txn[];
+    // Count only what this race adds: earlier tests may have edited the same row (rows that
+    // share a date are ordered by random UUID, so which row comes first varies per run).
+    const auditCount = async () =>
+      (await t.db.selectFrom("audit_log").select("id").where("entity_id", "=", row!.id).execute()).length;
+    const before = await auditCount();
     const results = await Promise.all(
       ["a", "b", "c", "d"].map((n) => patch(row!.id, { version: row!.version, note: `writer ${n}` })),
     );
     expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409, 409, 409]);
-    const audits = await t.db.selectFrom("audit_log").select("id").where("entity_id", "=", row!.id).execute();
-    expect(audits).toHaveLength(1);
+    expect(await auditCount()).toBe(before + 1);
     expect((await dbRow(row!.id)).version).toBe(row!.version + 1);
   });
 
   it("does not bump the version or audit when nothing changes", async () => {
     const [row] = (await list({ category: catCoffee, limit: 1 })).json().items as Txn[];
+    const auditCount = async () =>
+      (await t.db.selectFrom("audit_log").select("id").where("entity_id", "=", row!.id).execute()).length;
+    const before = await auditCount();
     const r = await patch(row!.id, { version: row!.version, categoryId: catCoffee });
     expect(r.json().transaction.version).toBe(row!.version);
-    expect(await t.db.selectFrom("audit_log").select("id").where("entity_id", "=", row!.id).execute()).toHaveLength(0);
+    expect(await auditCount()).toBe(before);
   });
 
   it("validates the body", async () => {
