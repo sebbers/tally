@@ -9,6 +9,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchAccounts, fetchCategories, fetchTransactions, type Transaction } from "../api/transactions";
 import { CategoryPalette } from "../components/transactions/CategoryPalette";
+import { useSearchParams } from "react-router";
 import { draftToFilters, EMPTY_DRAFT, FiltersBar, type FilterDraft } from "../components/transactions/FiltersBar";
 import { TransactionRow } from "../components/transactions/TransactionRow";
 import { useLiveTransactions } from "../components/transactions/useLiveTransactions";
@@ -23,7 +24,9 @@ const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
 
 export function TransactionsPage({ orgId }: { orgId: string }) {
-  const [draft, setDraft] = useState<FilterDraft>(EMPTY_DRAFT);
+  // Links such as the month-end checklist's ("?category=uncategorized&from=…&to=…") open pre-filtered.
+  const [params] = useSearchParams();
+  const [draft, setDraft] = useState<FilterDraft>(() => draftFromParams(params));
   const { filters, invalid } = useMemo(() => draftToFilters(draft), [draft]);
   // Hold the last valid filters while an amount box has something that isn't an amount yet.
   const [applied, setApplied] = useState(filters);
@@ -360,4 +363,21 @@ export function TransactionsPage({ orgId }: { orgId: string }) {
       )}
     </section>
   );
+}
+
+/** Seed the filters from the URL; unknown keys and malformed values are ignored. */
+function draftFromParams(params: URLSearchParams): FilterDraft {
+  const draft = { ...EMPTY_DRAFT };
+  for (const key of Object.keys(EMPTY_DRAFT) as (keyof FilterDraft)[]) {
+    const value = params.get(key);
+    if (value === null) continue;
+    if (key === "direction") {
+      if (value === "in" || value === "out") draft.direction = value;
+    } else if ((key === "from" || key === "to") && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      continue;
+    } else {
+      draft[key] = value.slice(0, 200);
+    }
+  }
+  return draft;
 }
