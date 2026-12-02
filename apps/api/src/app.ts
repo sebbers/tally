@@ -6,7 +6,10 @@ import { createDb, type Database } from "./db/database.js";
 import { HttpError, sendError } from "./http.js";
 import { authRoutes } from "./routes/auth.js";
 import { connectionsRoutes } from "./routes/connections.js";
+import { realtimeRoutes } from "./realtime/plugin.js";
 import { reconRoutes } from "./routes/recon.js";
+import { recurringRoutes } from "./routes/recurring.js";
+import { reportsRoutes } from "./routes/reports.js";
 import { registerStubs } from "./routes/stubs.js";
 import { transactionsRoutes } from "./routes/transactions.js";
 
@@ -56,6 +59,9 @@ export async function buildApp({ config, pool }: AppDeps): Promise<FastifyInstan
   await app.register(connectionsRoutes);
   await app.register(reconRoutes);
   await app.register(transactionsRoutes);
+  await app.register(recurringRoutes);
+  await app.register(reportsRoutes);
+  await app.register(realtimeRoutes);
   await app.after();
   registerStubs(app);
 
