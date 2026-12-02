@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { addMonths } from "../src/calendar.js";
-import { detectRecurring, merchantKey, type RecurringTxnInput } from "../src/recurring.js";
+import {
+  chargeCents,
+  detectRecurring,
+  isLapsed,
+  merchantKey,
+  monthlyEquivalentCents,
+  type RecurringTxnInput,
+} from "../src/recurring.js";
 
 let n = 0;
 const tx = (date: string, amountCents: number, description: string, merchantName?: string): RecurringTxnInput => ({
@@ -41,7 +48,13 @@ describe("detectRecurring", () => {
     ];
     const [s] = detectRecurring(txns);
     expect(s!.priceIncrease).toEqual({ fromCents: 8_900, toCents: 9_900 });
+    expect(s!.priceIncreaseOn).toBe("2026-06-05");
     expect(s!.typicalCents).toBe(9_900);
+  });
+
+  it("has no price-increase date without a price increase", () => {
+    const [s] = detectRecurring(monthly("2026-01-05", 6, 8_900, "BREWLOG SUBSCRIPTION"));
+    expect(s!.priceIncreaseOn).toBeNull();
   });
 
   it("never flags a variable bill as a price increase", () => {
@@ -57,6 +70,34 @@ describe("detectRecurring", () => {
     const dup = tx("2026-03-11", -4_500, "STEAMLINE ESPRESSO SVC");
     const [s] = detectRecurring([...txns, dup]);
     expect(s!.duplicateTransactionIds).toEqual([dup.id]);
+    expect(s!.duplicates).toEqual([{ transactionId: dup.id, originalId: txns[2]!.id, chargeCents: 4_500 }]);
+    expect(s!.transactionIds).toContain(dup.id);
+    expect(s!.cadence).toBe("monthly");
+  });
+
+  it("splits a merchant's bills by description when the merchant as a whole isn't recurring", () => {
+    const fridays = (cents: number, desc: string) =>
+      Array.from({ length: 8 }, (_, i) =>
+        tx(new Date(Date.UTC(2026, 0, 2 + i * 14)).toISOString().slice(0, 10), -cents - i * 1_000, desc, "Paysheaf"),
+      );
+    const series = detectRecurring([
+      ...fridays(6_000_000, "PAYSHEAF PAYROLL"),
+      ...fridays(1_200_000, "PAYSHEAF TAX IMPOUND"),
+    ]);
+    expect(series.map((s) => [s.merchantKey, s.displayName, s.detail, s.cadence])).toEqual([
+      ["paysheaf/paysheaf payroll", "Paysheaf", "PAYSHEAF PAYROLL", "biweekly"],
+      ["paysheaf/paysheaf tax impound", "Paysheaf", "PAYSHEAF TAX IMPOUND", "biweekly"],
+    ]);
+  });
+
+  it("doesn't split a merchant that is recurring as a whole", () => {
+    const txns = monthly("2026-01-05", 6, 1_500, "CLOUDCRATE STORAGE").map((t, i) => ({
+      ...t,
+      merchantName: "Cloudcrate",
+      description: i % 2 ? "CLOUDCRATE STORAGE" : "CLOUDCRATE INC",
+    }));
+    const series = detectRecurring(txns);
+    expect(series.map((s) => [s.merchantKey, s.detail])).toEqual([["cloudcrate", null]]);
   });
 
   it("tolerates one missed charge", () => {
@@ -82,5 +123,35 @@ describe("detectRecurring", () => {
     ];
     const income = monthly("2026-01-01", 6, -50_000, "RENT FROM SUBTENANT");
     expect(detectRecurring([...random, ...income])).toEqual([]);
+  });
+});
+
+describe("chargeCents", () => {
+  it("is the positive size of an outflow, and refuses anything else", () => {
+    expect(chargeCents(-8_900)).toBe(8_900);
+    expect(() => chargeCents(0)).toThrow();
+    expect(() => chargeCents(500)).toThrow();
+  });
+});
+
+describe("monthlyEquivalentCents", () => {
+  it("converts each cadence to whole cents per month", () => {
+    expect(monthlyEquivalentCents(1_000, "weekly")).toBe(4_333); // 52,000 / 12 = 4,333.33
+    expect(monthlyEquivalentCents(1_000, "biweekly")).toBe(2_167); // 26,000 / 12 = 2,166.67
+    expect(monthlyEquivalentCents(8_900, "monthly")).toBe(8_900);
+    expect(monthlyEquivalentCents(10_000, "quarterly")).toBe(3_333);
+    expect(monthlyEquivalentCents(29_900, "yearly")).toBe(2_492); // 2,491.67
+    expect(monthlyEquivalentCents(6, "yearly")).toBe(1); // 0.5 rounds away from zero
+  });
+});
+
+describe("isLapsed", () => {
+  it("is lapsed only after two expected charges are missed", () => {
+    const s = { cadence: "monthly" as const, nextExpected: "2026-07-05" };
+    expect(isLapsed(s, "2026-07-20")).toBe(false); // one charge late or missed
+    expect(isLapsed(s, "2026-08-10")).toBe(false); // the next one is within tolerance
+    expect(isLapsed(s, "2026-08-11")).toBe(true);
+    expect(isLapsed({ cadence: "weekly", nextExpected: "2026-07-05" }, "2026-07-15")).toBe(true);
+    expect(isLapsed({ cadence: "yearly", nextExpected: "2027-02-01" }, "2027-12-01")).toBe(false);
   });
 });
