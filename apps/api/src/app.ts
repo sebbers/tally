@@ -11,6 +11,7 @@ import { reconRoutes } from "./routes/recon.js";
 import { recurringRoutes } from "./routes/recurring.js";
 import { reportsRoutes } from "./routes/reports.js";
 import { registerStubs } from "./routes/stubs.js";
+import { registerWebApp } from "./static.js";
 import { transactionsRoutes } from "./routes/transactions.js";
 
 declare module "fastify" {
@@ -64,6 +65,7 @@ export async function buildApp({ config, pool }: AppDeps): Promise<FastifyInstan
   await app.register(realtimeRoutes);
   await app.after();
   registerStubs(app);
+  if (config.WEB_DIST_DIR) await registerWebApp(app, config.WEB_DIST_DIR);
 
   return app;
 }

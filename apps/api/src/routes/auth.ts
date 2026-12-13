@@ -7,6 +7,7 @@ import { z } from "zod";
 import { createSession, endSession, loadUser, newToken, pickColor, requireOrg, requireUser, sha256 } from "../auth.js";
 import {
   addMember,
+  countLiveDemos,
   createGuestUser,
   createInvite,
   createLoginToken,
@@ -66,6 +67,10 @@ export async function authRoutes(app: FastifyInstance) {
 
   app.post("/api/demo", async (req, reply) => {
     await purgeExpiredDemos(db);
+    // Each demo is tens of megabytes; a hosted database has a storage cap.
+    if (config.MAX_LIVE_DEMOS > 0 && (await countLiveDemos(db)) >= config.MAX_LIVE_DEMOS) {
+      throw new HttpError(503, "demo_full", "The demo is full right now. Try again in a little while.");
+    }
     const demo = generateDemo({ asOf: today() });
     // Reuse the visitor's user if they already have a session; otherwise an anonymous one.
     const current = await loadUser(db, req);

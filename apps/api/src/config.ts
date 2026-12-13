@@ -26,6 +26,13 @@ const schema = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((v) => v === "true"),
+  /** The built web app (apps/web/dist). When set, the API also serves it, for a one-service deploy. */
+  WEB_DIST_DIR: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  /** Most demo companies alive at once (0 = no limit). One demo is about 25 MB of Postgres. */
+  MAX_LIVE_DEMOS: z.coerce.number().int().min(0).default(0),
 });
 
 export type Config = z.infer<typeof schema>;

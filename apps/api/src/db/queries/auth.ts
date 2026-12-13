@@ -136,3 +136,14 @@ export async function purgeExpiredDemos(db: Database): Promise<number> {
     return gone.length;
   });
 }
+
+/** Demo companies that haven't expired yet. */
+export async function countLiveDemos(db: Database): Promise<number> {
+  const row = await db
+    .selectFrom("orgs")
+    .select((eb) => eb.fn.countAll<string>().as("n"))
+    .where("is_demo", "=", true)
+    .where("expires_at", ">=", new Date())
+    .executeTakeFirstOrThrow();
+  return Number(row.n);
+}
