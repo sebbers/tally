@@ -1,0 +1,44 @@
+# Fly.io configuration for the public Tally demo. Steps and costs: docs/DEPLOY.md.
+# Secrets (DATABASE_URL, ENCRYPTION_KEY) are set with `fly secrets set`, never here.
+
+# Change to any free name; it becomes https://<app>.fly.dev (and update APP_ORIGIN below).
+app = "tally-demo"
+primary_region = "sjc"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  HOST = "0.0.0.0"
+  PORT = "8080"
+  APP_ORIGIN = "https://tally-demo.fly.dev"
+  WEB_DIST_DIR = "/app/apps/web/dist"
+  # Fly terminates TLS in front of the app.
+  TRUST_PROXY = "true"
+  # One demo company is about 26 MB of Postgres; 15 keeps a free-tier database near 400 MB.
+  MAX_LIVE_DEMOS = "15"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Stop when idle, start on the next request.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 100
+    hard_limit = 200
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/healthz"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
