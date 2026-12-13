@@ -2,6 +2,8 @@
 
 Know where a small business's money went, and that it all adds up.
 
+**Live demo:** https://sebbers-tally.fly.dev (each visitor gets a private demo business with sample data; demos expire after 24 hours)
+
 Tally connects a bank account (Plaid) and a Stripe account, matches every Stripe payout to
 the bank deposit it became, explains each payout line by line, finds recurring charges and
 price increases, and lets a team categorize transactions together in real time.
