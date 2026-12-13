@@ -35,3 +35,5 @@ don't share files can run in parallel, with a reviewer after every round.
 - Playwright: demo → reconcile an exception → categorize in bulk → second browser sees it
   live; the C12 performance check.
 - Fly.io deploy, a README with the live link and a short design write-up.
+- Guided tour of the demo (`apps/web/src/tour/`): nine steps over the planted problems,
+  found by `data-tour` attributes on the pages; a step whose element is missing is skipped.

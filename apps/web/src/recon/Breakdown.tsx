@@ -36,7 +36,7 @@ export function Breakdown({ detail }: { detail: PayoutDetail }) {
   const shown = all ? lines : lines.slice(0, SHOW_LINES);
 
   return (
-    <div className="rc-breakdown">
+    <div className="rc-breakdown" data-tour="breakdown">
       {check.addsUp ? (
         <div className="rc-check good" role="status">
           <strong>Adds up.</strong> {check.count.toLocaleString("en-US")} Stripe line

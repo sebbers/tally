@@ -272,7 +272,11 @@ function Checklist({ orgId, r }: { orgId: string; r: MonthReport }) {
     return `/o/${orgId}/reconcile`;
   };
   return (
-    <section className={r.checklist.ready ? "rp-check rp-ready" : "rp-check"} aria-label="Ready to close?">
+    <section
+      className={r.checklist.ready ? "rp-check rp-ready" : "rp-check"}
+      aria-label="Ready to close?"
+      data-tour="month-close"
+    >
       <h2>{r.checklist.ready ? "Ready to close" : "Not ready to close yet"}</h2>
       <ul>
         {r.checklist.items.map((i) => (

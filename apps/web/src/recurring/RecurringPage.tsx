@@ -173,7 +173,7 @@ export function RecurringPage({ orgId }: { orgId: string }) {
           </div>
 
           {flags.length > 0 && (
-            <ul className="recur-flags" aria-label="Needs a look">
+            <ul className="recur-flags" aria-label="Needs a look" data-tour="recurring-flags">
               {flags.map((f) => (
                 <li key={f.key} className={`recur-flag recur-flag-${f.kind}`}>
                   <span className="recur-flag-tag">{f.kind === "price" ? "Price increase" : "Possible duplicate"}</span>

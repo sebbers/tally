@@ -442,7 +442,13 @@ function EntryRow({
   if (e.kind === "deposit") {
     const d = e.deposit;
     return (
-      <div className={cls} role="listitem" aria-current={focused || undefined} onClick={onClick}>
+      <div
+        className={cls}
+        role="listitem"
+        aria-current={focused || undefined}
+        data-tour={`${row.section}-deposit`}
+        onClick={onClick}
+      >
         <div className="rc-row-main">
           <span className="rc-c-date">{formatDate(d.postedDate)}</span>
           <span className="rc-c-id rc-ellipsis" title={d.description}>
@@ -461,8 +467,16 @@ function EntryRow({
     );
   }
   const p = e.payout;
+  // The guided tour finds rows by what they show, e.g. "queue-missing_deposit".
+  const tourKey = e.problem && p.status === "matched" ? "not_adding_up" : p.status;
   return (
-    <div className={cls} role="listitem" aria-current={focused || undefined} onClick={onClick}>
+    <div
+      className={cls}
+      role="listitem"
+      aria-current={focused || undefined}
+      data-tour={`${row.section}-${tourKey}`}
+      onClick={onClick}
+    >
       <div className="rc-row-main">
         <span className="rc-c-date">{formatDate(p.arrivalDate)}</span>
         <span className="rc-c-id rc-mono rc-ellipsis">{p.stripePayoutId}</span>

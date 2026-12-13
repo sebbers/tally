@@ -288,7 +288,12 @@ export function TransactionsPage({ orgId }: { orgId: string }) {
         </div>
       )}
 
-      <div className="tx-table" role="grid" aria-rowcount={total?.capped ? -1 : (total?.count ?? rows.length) + 1}>
+      <div
+        className="tx-table"
+        data-tour="transactions"
+        role="grid"
+        aria-rowcount={total?.capped ? -1 : (total?.count ?? rows.length) + 1}
+      >
         <div className="tx-row tx-header" role="row" aria-rowindex={1}>
           <div role="columnheader" className="tx-c-check" />
           <div role="columnheader" className="tx-c-date">

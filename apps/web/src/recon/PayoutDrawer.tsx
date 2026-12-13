@@ -89,7 +89,7 @@ export function PayoutDrawer({ orgId, payout, problem, today, mode, setMode, act
       {problem && breakdown}
 
       {m && (
-        <section className="rc-section">
+        <section className="rc-section" data-tour="why-matched">
           <h2>Why it matched</h2>
           <p className="rc-why">{m.explanation}</p>
           <dl className="rc-facts">

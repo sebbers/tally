@@ -34,7 +34,7 @@ export function SummaryStrip({ data, queue, onFilter }: Props) {
   const dismissed = c.dismissed + data.dismissedDeposits.length;
 
   return (
-    <div className="rc-strip">
+    <div className="rc-strip" data-tour="summary">
       <button type="button" className="rc-tile" onClick={() => onFilter("matched")}>
         <span className="rc-tile-label">Matched</span>
         <span className="rc-tile-value good">{n(c.matched)}</span>
