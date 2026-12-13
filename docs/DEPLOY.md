@@ -31,7 +31,7 @@ an advisory lock, so two starting machines don't race.
 2. **Create the Fly app without deploying**, from the repository root:
 
    ```sh
-   fly launch --no-deploy --copy-config --name tally-demo --region sjc
+   fly launch --no-deploy --copy-config --name sebbers-tally --region sjc
    ```
 
    Decline any offer to add Postgres or Redis. If you pick another name, change `app` and
@@ -56,7 +56,7 @@ an advisory lock, so two starting machines don't race.
 5. **Check it.**
 
    ```sh
-   curl https://tally-demo.fly.dev/healthz     # {"status":"ok"}
+   curl https://sebbers-tally.fly.dev/healthz     # {"status":"ok"}
    fly status
    fly logs
    ```
@@ -98,7 +98,7 @@ Prices change; check [Fly's pricing](https://fly.io/docs/about/pricing/) and
 ## Tearing it down
 
 ```sh
-fly apps destroy tally-demo
+fly apps destroy sebbers-tally
 ```
 
 Then delete the Neon database and remove the "Live demo" line from the README.

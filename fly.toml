@@ -2,7 +2,7 @@
 # Secrets (DATABASE_URL, ENCRYPTION_KEY) are set with `fly secrets set`, never here.
 
 # Change to any free name; it becomes https://<app>.fly.dev (and update APP_ORIGIN below).
-app = "tally-demo"
+app = "sebbers-tally"
 primary_region = "sjc"
 
 [build]
@@ -12,7 +12,7 @@ primary_region = "sjc"
   NODE_ENV = "production"
   HOST = "0.0.0.0"
   PORT = "8080"
-  APP_ORIGIN = "https://tally-demo.fly.dev"
+  APP_ORIGIN = "https://sebbers-tally.fly.dev"
   WEB_DIST_DIR = "/app/apps/web/dist"
   # Fly terminates TLS in front of the app.
   TRUST_PROXY = "true"
