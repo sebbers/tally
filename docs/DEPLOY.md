@@ -70,7 +70,7 @@ an advisory lock, so two starting machines don't race.
 
 Set in `fly.toml`: `NODE_ENV=production` (secure cookies), `HOST`/`PORT`, `APP_ORIGIN`
 (invite links), `WEB_DIST_DIR`, `TRUST_PROXY=true` (Fly terminates TLS) and
-`MAX_LIVE_DEMOS=15`.
+`MAX_LIVE_DEMOS=20`.
 
 Secrets: `DATABASE_URL`, `ENCRYPTION_KEY`. Optional: `PLAID_CLIENT_ID`, `PLAID_SECRET` (without
 them the Plaid routes answer 503 and the demo is unaffected).
@@ -78,9 +78,11 @@ them the Plaid routes answer 503 and the demo is unaffected).
 ## Storage
 
 A demo company is about 26 MB in Postgres (about 49,000 transactions plus indexes; measured
-locally). Expired demos (24 hours) are deleted whenever someone starts a new one.
+locally). Expired demos (24 hours) are deleted when the server starts, every hour while it runs, and
+whenever someone starts a new one. The machine stops when idle, so an expired demo can sit until
+the next visit wakes it.
 `MAX_LIVE_DEMOS` caps how many are alive at once; past it, visitors see "The demo is full right
-now". At 15 the database stays near 400 MB. Check Neon's current free-plan storage cap and set
+now". At 20 the database stays near 550 MB (the schema adds about 10 MB). Check Neon's current free-plan storage cap and set
 the number to fit under it.
 
 ## Cost

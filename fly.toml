@@ -16,8 +16,8 @@ primary_region = "sjc"
   WEB_DIST_DIR = "/app/apps/web/dist"
   # Fly terminates TLS in front of the app.
   TRUST_PROXY = "true"
-  # One demo company is about 26 MB of Postgres; 15 keeps a free-tier database near 400 MB.
-  MAX_LIVE_DEMOS = "15"
+  # One demo company is about 26 MB of Postgres; 20 keeps the database near 550 MB.
+  MAX_LIVE_DEMOS = "20"
 
 [http_service]
   internal_port = 8080
