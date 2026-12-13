@@ -10,6 +10,10 @@ price increases, and lets a team categorize transactions together in real time.
 > the demo company and the database schema are built and tested. The API routes and the UI
 > come next. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## Why this exists
+
+Built from scratch, based on problems I've solved at work. At Digital Anarchy I built the store and billing platform behind the company's online sales, taking payments through Stripe, PayPal and Braintree, and the admin dashboards and sales exports its operations and accounting teams use. That platform runs on Node.js, Express and MongoDB. Tally was a chance to go deeper on reconciliation and payout correctness on a different stack, Fastify, Kysely and PostgreSQL, with the database enforcing one match per deposit.
+
 ## What's hard about it
 
 - **Matching payouts to deposits** without double-matching. Two payouts can share an amount,
