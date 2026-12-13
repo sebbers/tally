@@ -191,3 +191,48 @@ button.link {
   margin-left: auto;
   font-size: 12px;
 }
+
+/* Phones: the sidebar becomes a bar across the top. */
+@media (max-width: 720px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .sidebar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 4px;
+    padding: 8px 10px;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    padding: 4px 8px;
+  }
+  .org-name {
+    padding: 0 8px;
+    flex: 1 1 120px;
+  }
+  .sidebar-foot {
+    margin-top: 0;
+    padding: 4px 8px;
+    order: 1;
+  }
+  /* A line break: the page links go on their own row. */
+  .sidebar::after {
+    content: "";
+    flex-basis: 100%;
+    order: 2;
+  }
+  .nav {
+    order: 3;
+  }
+  .tour-button {
+    order: 4;
+    margin: 0;
+  }
+  .content {
+    padding: 16px;
+  }
+}

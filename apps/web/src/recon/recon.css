@@ -587,3 +587,23 @@ th.rc-num {
   color: var(--bad);
   font-weight: 700;
 }
+
+/* Phones: two tiles per row, and the side panel below the list. */
+@media (max-width: 720px) {
+  .rc-page {
+    height: auto;
+  }
+  .rc-head {
+    flex-wrap: wrap;
+  }
+  .rc-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rc-body,
+  .rc-body.with-drawer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rc-list {
+    height: 60vh;
+  }
+}
